@@ -6,10 +6,12 @@ import com.example.ecommerce.products.dto.ProductFiltersDTO;
 import com.example.ecommerce.products.entity.Product;
 import com.example.ecommerce.products.factory.ProductFactory;
 import com.example.ecommerce.products.repository.ProductRepository;
+import com.example.ecommerce.products.repository.ProductSpecification;
 import com.example.ecommerce.products.service.ProductService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -20,9 +22,9 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public Page<ProductDTO> findAll(ProductFiltersDTO filters, Pageable pageable) {
-        // TODO: use specification for filtering
+        Specification<Product> spec = ProductSpecification.byFilters(filters);
 
-        return productRepository.findAll(pageable)
+        return productRepository.findAll(spec, pageable)
                 .map(ProductFactory::toDTO);
     }
 
