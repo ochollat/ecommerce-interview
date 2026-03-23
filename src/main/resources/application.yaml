@@ -21,8 +21,13 @@ spring:
 
 server:
   port: ${PORT:8080}
+
+management:
+  server:
+    port: ${MANAGEMENT_PORT:8081}
+
 app:
   security:
-    jwt-expiration: ${JWT_EXPIRATION:90000}
+    jwt-expiration: ${JWT_EXPIRATION:900000}
     jwt-secret: ${JWT_SECRET:secret}
     jwt-refresh-expiration: ${JWT_REFRESH_EXPIRATION:1800000}
