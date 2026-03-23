@@ -2,10 +2,7 @@ package com.example.ecommerce.cart.entity;
 
 import com.example.ecommerce.common.entity.BaseEntity;
 import com.example.ecommerce.products.entity.Product;
-import com.example.ecommerce.tenancy.entity.user.User;
-import jakarta.persistence.Entity;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -20,13 +17,22 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @Table(name = "cart_items")
 public class CartItem extends BaseEntity {
-    private Long quantity;
 
+    @Column(nullable = false)
+    private int quantity;
+
+    @Column(name = "added_at")
     private LocalDateTime addedAt;
 
-    @ManyToOne
-    private User user;
+    @Column(name = "user_id", nullable = false)
+    private Long userId;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "product_id", nullable = false)
     private Product product;
+
+    @PrePersist
+    private void prePersist() {
+        this.addedAt = LocalDateTime.now();
+    }
 }
