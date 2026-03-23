@@ -34,7 +34,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/public").permitAll()
                         .requestMatchers("/auth/login").permitAll()
                         .requestMatchers("/auth/register").permitAll()
-                        .requestMatchers("/products").permitAll()
+                        .requestMatchers("/products*").permitAll()
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session -> session
