@@ -34,7 +34,7 @@ public class AuthController {
     @GetMapping("/me")
     public ApiResponse<UserDTO> me() {
         UserDTO currentUser = userService.findLoggedInUser();
-        return ApiResponse.success(currentUser, "User details");
+        return ApiResponse.success(currentUser, "User retrieved successfully");
     }
 
 }
