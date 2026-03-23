@@ -13,7 +13,7 @@ public interface UserService {
 
     UserDTO findLoggedInUser();
 
-    UserDTO findByUuid(UUID uuid);
+    UserDTO findById(Long id);
 
     UserDTO save(UserDTO user);
 

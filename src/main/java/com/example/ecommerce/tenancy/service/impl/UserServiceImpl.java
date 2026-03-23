@@ -20,11 +20,10 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.UUID;
-
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
+
     private final JwtService jwtService;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -39,28 +38,26 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserDTO findLoggedInUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-
         if (authentication == null) {
             throw new AccessDeniedException("You are not allowed to access this resource");
         }
-
-        User user = userRepository.findByEmail(authentication.getName())
-                .orElseThrow(() -> new RecordNotFoundException("User not found"));
-        return UserFactory.toDTO(user);
-    }
-
-    @Override
-    public UserDTO findByUuid(UUID uuid) {
-        return userRepository.findByUuid(uuid).map(UserFactory::toDTO)
+        return userRepository.findByEmail(authentication.getName())
+                .map(UserFactory::toDTO)
                 .orElseThrow(() -> new RecordNotFoundException("User not found"));
     }
 
     @Override
-    public UserDTO save(UserDTO user) {
-        User userEntity = UserFactory.toEntity(user);
-        userEntity.setPassword(passwordEncoder.encode(userEntity.getPassword()));
-        userEntity = userRepository.save(userEntity);
-        return UserFactory.toDTO(userEntity);
+    public UserDTO findById(Long id) {
+        return userRepository.findById(id)
+                .map(UserFactory::toDTO)
+                .orElseThrow(() -> new RecordNotFoundException("User not found"));
+    }
+
+    @Override
+    public UserDTO save(UserDTO dto) {
+        User user = UserFactory.toEntity(dto);
+        user.setPasswordHash(passwordEncoder.encode(dto.password()));
+        return UserFactory.toDTO(userRepository.save(user));
     }
 
     @Override
