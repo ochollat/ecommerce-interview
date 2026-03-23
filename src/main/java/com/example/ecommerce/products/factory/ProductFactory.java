@@ -13,7 +13,7 @@ public class ProductFactory {
                 product.getStock(),
                 inStock,
                 product.getCategory(),
-                product.getCreatedDate());
+                product.getCreatedAt());
     }
 
     public static Product toEntity(ProductDTO productDTO) {

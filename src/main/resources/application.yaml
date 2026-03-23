@@ -11,8 +11,14 @@ spring:
       enabled: false
   jpa:
     hibernate:
-      ddl-auto: update
-    generate-ddl: true
+      ddl-auto: validate
+    generate-ddl: false
+  flyway:
+    enabled: true
+    clean-disabled: true
+    locations: classpath:db/migrations
+    baseline-on-migrate: true
+
 server:
   port: ${PORT:8080}
 app:

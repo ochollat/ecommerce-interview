@@ -17,7 +17,7 @@ public record ProductDTO(
 
         BigDecimal price,
 
-        long stock,
+        int stock,
 
         Boolean inStock,
 

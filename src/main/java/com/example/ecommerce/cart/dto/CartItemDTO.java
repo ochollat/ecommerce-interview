@@ -14,6 +14,6 @@ public record CartItemDTO(
 
         BigDecimal lineTotal,
 
-        LocalDateTime addedAt
+        LocalDateTime createdAt
 ) {
 }

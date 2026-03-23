@@ -17,7 +17,7 @@ public class OrderResponseFactory {
                 items,
                 order.getTotalAmount(),
                 order.getStatus(),
-                order.getCreatedDate()
+                order.getCreatedAt()
         );
     }
 }

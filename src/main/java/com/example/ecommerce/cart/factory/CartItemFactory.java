@@ -16,7 +16,7 @@ public class CartItemFactory {
                 cartItem.getQuantity(),
                 ProductFactory.toDTO(cartItem.getProduct()),
                 subtotal,
-                cartItem.getAddedAt()
+                cartItem.getCreatedAt()
         );
     }
 }
