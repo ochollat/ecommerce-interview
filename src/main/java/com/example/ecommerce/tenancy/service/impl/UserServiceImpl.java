@@ -12,8 +12,12 @@ import com.example.ecommerce.tenancy.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.UUID;
@@ -23,6 +27,7 @@ import java.util.UUID;
 public class UserServiceImpl implements UserService {
     private final JwtService jwtService;
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
 
     @Override
@@ -33,7 +38,15 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserDTO findLoggedInUser() {
-        return null;
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null) {
+            throw new AccessDeniedException("You are not allowed to access this resource");
+        }
+
+        User user = userRepository.findByEmail(authentication.getName())
+                .orElseThrow(() -> new RecordNotFoundException("User not found"));
+        return UserFactory.toDTO(user);
     }
 
     @Override
@@ -45,6 +58,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserDTO save(UserDTO user) {
         User userEntity = UserFactory.toEntity(user);
+        userEntity.setPassword(passwordEncoder.encode(userEntity.getPassword()));
         userEntity = userRepository.save(userEntity);
         return UserFactory.toDTO(userEntity);
     }
