@@ -18,7 +18,7 @@ public record ProductDTO(
 
         long stock,
 
-        boolean inStock,
+        Boolean inStock,
 
         String category,
 
