@@ -7,6 +7,7 @@ public class ProductFactory {
     public static ProductDTO toDTO(Product product) {
         boolean inStock = product.getStock() > 0;
         return new ProductDTO(
+                product.getId(),
                 product.getName(),
                 product.getDescription(),
                 product.getPrice(),

@@ -7,6 +7,7 @@ import com.example.ecommerce.cart.entity.CartItem;
 import com.example.ecommerce.cart.factory.CartResponseFactory;
 import com.example.ecommerce.cart.repository.CartItemRepository;
 import com.example.ecommerce.cart.services.CartService;
+import com.example.ecommerce.common.exceptions.BadRequestException;
 import com.example.ecommerce.common.exceptions.RecordNotFoundException;
 import com.example.ecommerce.common.service.AuthenticatedUserResolver;
 import com.example.ecommerce.products.entity.Product;
@@ -40,7 +41,7 @@ public class CartServiceImpl implements CartService {
                 .orElseThrow(() -> new RecordNotFoundException("Product not found"));
 
         if (product.getStock() <= 0) {
-            throw new IllegalArgumentException("Product is out of stock");
+            throw new BadRequestException("Product is out of stock");
         }
 
         int alreadyInCart = cartItemRepository
@@ -51,7 +52,7 @@ public class CartServiceImpl implements CartService {
         int newTotalQuantity = alreadyInCart + request.quantity();
 
         if (newTotalQuantity > product.getStock()) {
-            throw new IllegalArgumentException(
+            throw new BadRequestException(
                     "Insufficient stock. Available: " + product.getStock() + ", In cart: " + alreadyInCart
             );
         }

@@ -22,11 +22,17 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class OrderServiceImpl implements OrderService {
+
+    private static final int IDEMPOTENCY_WINDOW_SECONDS = 10;
 
     private final OrderRepository orderRepository;
     private final ProductRepository productRepository;
@@ -40,6 +46,11 @@ public class OrderServiceImpl implements OrderService {
 
         List<CartItem> cartItems = getValidatedCart(userId);
 
+        Optional<OrderResponseDTO> duplicate = findDuplicateOrder(userId, cartItems);
+        if (duplicate.isPresent()) {
+            return duplicate.get();
+        }
+
         Order order = createOrder(userId, cartItems);
         orderRepository.save(order);
 
@@ -52,7 +63,7 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public Page<OrderResponseDTO> getOrderHistory(Pageable pageable) {
         Long userId = userResolver.getCurrentUserId();
-        return orderRepository.findAllByUserIdOrderByCreatedDateDesc(userId, pageable)
+        return orderRepository.findAllByUserIdOrderByCreatedAtDesc(userId, pageable)
                 .map(OrderResponseFactory::toDTO);
     }
 
@@ -125,5 +136,29 @@ public class OrderServiceImpl implements OrderService {
             product.setStock(product.getStock() - cartItem.getQuantity());
             productRepository.save(product);
         });
+    }
+
+    private Optional<OrderResponseDTO> findDuplicateOrder(Long userId, List<CartItem> cartItems) {
+        LocalDateTime windowStart = LocalDateTime.now().minusSeconds(IDEMPOTENCY_WINDOW_SECONDS);
+
+        return orderRepository
+                .findTopByUserIdAndCreatedAtAfterOrderByCreatedAtDesc(userId, windowStart)
+                .filter(order -> hasSameItems(order, cartItems))
+                .map(OrderResponseFactory::toDTO);
+    }
+
+    private boolean hasSameItems(Order order, List<CartItem> cartItems) {
+        if (order.getItems().size() != cartItems.size()) return false;
+
+        Map<Long, Integer> orderItemMap = order.getItems().stream()
+                .collect(Collectors.toMap(
+                        item -> item.getProduct().getId(),
+                        OrderItem::getQuantity
+                ));
+
+        return cartItems.stream().allMatch(cartItem ->
+                orderItemMap.getOrDefault(cartItem.getProduct().getId(), 0)
+                        .equals(cartItem.getQuantity())
+        );
     }
 }
