@@ -32,7 +32,7 @@ public class CartController {
     @PatchMapping("/{itemId}")
     public ApiResponse<CartResponseDTO> updateItem(
             @PathVariable Long itemId,
-            @RequestBody CartItemUpdateDTO request) {
+            @Valid @RequestBody CartItemUpdateDTO request) {
         return ApiResponse.success(cartService.updateItem(itemId, request), "Cart updated");
     }
 

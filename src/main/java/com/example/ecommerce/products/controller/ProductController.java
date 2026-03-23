@@ -4,6 +4,7 @@ import com.example.ecommerce.common.dto.ApiResponse;
 import com.example.ecommerce.products.dto.ProductDTO;
 import com.example.ecommerce.products.dto.ProductFiltersDTO;
 import com.example.ecommerce.products.service.ProductService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -37,7 +38,7 @@ public class ProductController {
 
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping
-    public ApiResponse<ProductDTO> save(@RequestBody ProductDTO productDTO) {
+    public ApiResponse<ProductDTO> save(@Valid @RequestBody ProductDTO productDTO) {
         return ApiResponse.success(
                 productService.save(productDTO),
                 "Product created successfully"
