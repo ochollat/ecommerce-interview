@@ -1,6 +1,8 @@
 package com.example.ecommerce.tenancy.controller;
 
 import com.example.ecommerce.common.dto.ApiResponse;
+import com.example.ecommerce.tenancy.dto.AuthRequest;
+import com.example.ecommerce.tenancy.dto.AuthResponse;
 import com.example.ecommerce.tenancy.dto.UserDTO;
 import com.example.ecommerce.tenancy.service.UserService;
 import jakarta.validation.Valid;
@@ -16,9 +18,9 @@ public class AuthController {
 
     @ResponseStatus(HttpStatus.OK)
     @PostMapping("/login")
-    public ApiResponse<Void> login() {
-
-        return ApiResponse.success(null, "Login successful");
+    public ApiResponse<AuthResponse> login(@Valid @RequestBody AuthRequest authRequest) {
+        AuthResponse response = userService.login(authRequest);
+        return ApiResponse.success(response, "Login successful");
     }
 
     @ResponseStatus(HttpStatus.CREATED)
