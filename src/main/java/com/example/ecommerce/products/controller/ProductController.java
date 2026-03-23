@@ -18,9 +18,7 @@ public class ProductController {
 
     @ResponseStatus(HttpStatus.OK)
     @GetMapping
-    public ApiResponse<Page<ProductDTO>> findAll(
-            @RequestParam ProductFiltersDTO filters,
-            Pageable pageable) {
+    public ApiResponse<Page<ProductDTO>> findAll(ProductFiltersDTO filters, Pageable pageable) {
         return ApiResponse.success(
                 productService.findAll(filters, pageable),
                 "Products retrieved successfully"
