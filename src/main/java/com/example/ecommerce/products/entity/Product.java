@@ -5,6 +5,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import lombok.*;
 
+import java.math.BigDecimal;
+
 @Entity
 @Getter
 @Setter
@@ -16,7 +18,7 @@ public class Product extends BaseEntity {
 
     private String description;
 
-    private double price;
+    private BigDecimal price;
 
     private long stock;
 
