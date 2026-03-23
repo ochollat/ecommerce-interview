@@ -1,6 +1,8 @@
 package com.example.ecommerce.common.config;
 
 import com.example.ecommerce.common.dto.ApiResponse;
+import com.example.ecommerce.common.exceptions.BadRequestException;
+import com.example.ecommerce.common.exceptions.ConflictException;
 import com.example.ecommerce.common.exceptions.RecordNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -26,4 +28,19 @@ public class GlobalExceptionsHandler {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(ApiResponse.error("Access denied", ex.getMessage()));
     }
+
+    @ExceptionHandler(BadRequestException.class)
+    public ResponseEntity<ApiResponse<Void>> handleBadRequestException(BadRequestException ex) {
+        log.warn("❌ Bad request: {}", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiResponse.error("Bad request", ex.getMessage()));
+    }
+
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<ApiResponse<Void>> handleConflictException(ConflictException ex) {
+        log.warn("❌ Conflict: {}", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ApiResponse.error("Conflict", ex.getMessage()));
+    }
+
 }
