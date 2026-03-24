@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public record OrderResponseDTO(
-        Long orderId,
+        Long id,
         List<OrderItemDTO> items,
         BigDecimal totalAmount,
         OrderStatus status,
